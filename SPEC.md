@@ -157,7 +157,10 @@ day, tides, seasons) lives in `app.js`; everything else uses the generic phrase.
 
 ### 6.5 Look
 Built from the game's UI (house rule A-game-ui): paper background, cards in the game's card frame with their art,
-the game's text colours. Survey before CSS (PLAN P0). Phone first: one column at 360-480 px; at ≥ 900 px the area
+the game's text colours. Survey done: `_cst_extract/code/procedural/06_ui.md` (card frame = Sliced
+`PageFrameTextureAlphaSquareLighter` tinted `#a6a6a6`; panels `RoundedRect` / `RoundedFrame`; colours and fonts
+there). Sliced corners are drawn at border / the Image's pixels-per-unit multiplier (paper frame 130 / 8.5 ≈ 15 px),
+so CSS `border-image` widths use that, not the raw border. Fonts follow the game's own sans-serif `LegacySet`. Phone first: one column at 360-480 px; at ≥ 900 px the area
 page shows Found here and Things to do side by side. One font-stack variable; numbers use tabular figures.
 
 ### 6.6 FEATURES flags (`app.js`)
