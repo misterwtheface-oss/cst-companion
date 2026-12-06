@@ -16,7 +16,7 @@ Steam install ──(extract job)──> _cst_extract/data/tables/*.json        
                                          │  cst-companion/tools/build_data.py --strict
                                          v
               cst-companion/data/data.js  (window.CST)   +   assets/ (webp, woff2)   +   data/provenance.json
-                                         │  git push -> GitHub Actions -> GitHub Pages
+                                         │  git push -> GitHub Pages (main /)
                                          v
                          index.html + app.js render everything client-side; sw.js caches it for offline
 ```
@@ -40,7 +40,6 @@ cst-companion/
   tools/build_data.py                 extract -> data/ + assets/ (--strict fails on any gap)
   tools/check_data.mjs                DAT-2 numbers check (node, no dependencies)
   .githooks/pre-commit                re-stamps ?v= tokens (tools/app/stamp_cache.py)
-  .github/workflows/pages.yml         deploy on push to main
   PRD.md  SPEC.md  PLAN.md  Progress.md  README.md
 ```
 
@@ -69,15 +68,19 @@ window.CST = {
 
 | Type | Fields |
 |---|---|
-| **Card** | `n` name, `t` type (Item, Location, Event, Blueprint, Liquid, Explorable, Environment, Weather, Base, EnvImprovement, EnvDamage), `d` description, `img` asset key or null, `tags` [tagId], `w` weight |
+| **Card** | `n` name, `t` type (Item, Location, Event, Blueprint, Liquid, Explorable, Environment, Weather, Base, EnvImprovement, EnvDamage), `d` description, `img` art key or null (→ `CST.art[key]` = [full URL, thumb URL]), `bg` card background art key, `tags` [tagId], `w` weight |
 | **Area** | `n` name, `n2` disambiguator (§ 6.2), `img`, `ex` explorable card id, `dark`, `hot`, `inst` (interior, one per entrance), `cards` [{`c` card, `how` origin code (§ 3.1)}], `acts` [actionId], `res` {itemId: [actionId]} sorted by best chance, `haz` {woundId: [actionId]}, `links` [{`to` areaId or "previous", `via` card, `a` actionId, `p` chance, `min`}], `imp` [cardId], `dmg` [cardId] |
-| **Action** | `c` card, `k` kind (`b` button, `d` drag, `a` automatic, `m` milestone), `n` name, `ds` description, `min` minutes, `req` (§ 3.2), `chg` card change {`type`, `into`}, `out` [Outcome], drag only: `use` [cardId], `useTags` [tagId], `both` (works both ways), `unreach` (cannot be triggered); explore only: `ex` bar % per use, `finds` [min,max]; milestone only: `at` bar %; automatic only: `when` text |
-| **Outcome** | `n` name, `msg` game message, `p` [chance at skills 0, chance at skills max], `it` [{`c` card, `lo`, `hi` count range, `p` [at least one: skills 0, max], `e` [expected count, both views]}], `liq` {`c`, `lo`, `hi`} or null, `enc` encounter name or null, `uses` [min,max] per card (0,0 = unlimited), `mods` [Mod] |
+| **Action** | `c` card, `k` kind (`b` button, `d` drag, `a` automatic, `m` milestone), `n` name, `ds` description, `min` minutes, `req` (§ 3.2), `chg` card change code: `D` destroy / `T` transform / `U` durability changes, `:<cardId>` = becomes that card, `out` [Outcome], drag only: `use` [cardId] named directly, `useTags` [tagId] (cards qualifying through a tag: `tags[t].cards`), `both` (works both ways), `unreach` (cannot be triggered); explore only: `ex` bar % per use, `finds` [min,max]; milestone only: `at` bar %; automatic only: `when` text |
+| **Outcome** | `n` name, `msg` game message, `p` [chance at skills 0, chance at skills max], `it` [{`c` card, `lo`, `hi` count range, `p` [at least one: skills 0, max], `e` [expected count, both views]}], `liq` {`c`, `lo`, `hi`} or null, `enc` encounter name or null, `uses` [min,max] per card (absent = unlimited), `mods` [index into `CST.mods`] |
 | **Mod** | `{k:"stat", s, r:[lo,hi], w:[a,b], oor}` weight moves from a to b as stat s goes lo→hi; `{k:"card", c or tag, per, max}` per matching card on the board; `{k:"dur", d, r, w, oor}` the acted-on card's condition. `oor` = what happens outside the range (none / clamp / blocked) |
 | **Blueprint** | `n`, `img`, `unlock` text, `res_h` research hours, `min` minutes per stage, `st` [[{`cs` [cardId] (any one of), `g` group name, `q` quantity, `keep` tool not used up}]], `out` [{`c`, `q`}], `where` [{`c` or `tag`, `absent`}] |
 | **Recipe** | `ck` cooker card, `n` name, `in` [cardId], `min`, `out` [cardId] |
 
-Chance pairs `[skills0, skillsMax]` let the SKL-1 switch flip every number without recomputing.
+Chance pairs `[skills0, skillsMax]` let the SKL-1 switch flip every number without recomputing; a chance that is the
+same in both views is a single number (most actions do not scale with skills). Top level also holds `art`
+(art key → [full, thumb]), `mods` (shared Mod table), `ui` (frame / icon URLs) and `fonts`. These compactions
+(2026-12-05) brought data.js from 1.94 MB to 1.49 MB; dropping "unreachable" actions was rejected because no
+complete card-origin model exists yet (D-ground-truth).
 
 ### 3.1 Origin codes (`Area.cards[].how`)
 `s` start (`DefaultEnvCards`), `r` arrives with you (dropped with the trip), `x:<pct>` exploration milestone at
@@ -183,7 +186,8 @@ build and the pre-commit hook (house rule A-cache-bust).
   69.6 / 17.4 / 6.5 / 6.5 %.
 - Screens: `python ../tools/app/shot.py . out.png` at phone width for each route (starts and stops its own server,
   house rule G-server-lifecycle).
-- Deploy: public repo `misterwtheface-oss/cst-companion`, GitHub Actions `pages.yml` publishes `main` on push.
+- Deploy: public repo `misterwtheface-oss/cst-companion`, GitHub Pages serves `main` / (legacy branch publishing,
+  as mcb-companion) on push. Live: https://misterwtheface-oss.github.io/cst-companion/
   Data and assets are committed (Pages serves the repo as-is; no build runs on GitHub because the extract is
   local-only).
 

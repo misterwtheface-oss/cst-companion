@@ -3,7 +3,7 @@
 Chunks in order; each ends with something you can see and a check that proves it. Requirement IDs from
 `PRD.md`, design from `SPEC.md`. Heavy jobs (none expected after P0) go through Task Scheduler.
 
-## P0 — Extract prep (in `_cst_extract/`)
+## P0 — Extract prep (in `_cst_extract/`) — DONE 2026-12-05
 1. Keep the **pathID** on asset references in `tools/build_data.py` (sprite names repeat), so the app build can
    match art exactly (SPEC § 5).
 2. Add to `data/app/`: area display disambiguator inputs (shortest path from the Beach), stat display names, tag
@@ -14,7 +14,7 @@ Chunks in order; each ends with something you can see and a check that proves it
    `_cst_extract/code/procedural/06_ui.md`.
 - **Check:** `build_app_data.py` report clean; every card art reference resolves to exactly one file.
 
-## P1 — Scaffold and deploy (OPS-1..4)
+## P1 — Scaffold and deploy (OPS-1..4) — DONE 2026-12-05
 1. `git init`, public repo `misterwtheface-oss/cst-companion` (asks the user before creating it), Pages workflow,
    `.githooks/pre-commit` with `stamp_cache.py`, `.gitignore`.
 2. `tools/build_data.py --strict`: data.js per SPEC § 3, art + fonts per § 5, provenance, size report.
