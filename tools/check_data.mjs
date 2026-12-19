@@ -42,5 +42,25 @@ const al = action("AcidLake", "Explore");
 for (const [n, want] of [["Stones", 69.6], ["Brimstone Rich Stone", 17.4], ["Heavy Stone", 6.5], ["Geode", 6.5]])
   near(`Acid Lake: ${n}`, pair(outcome(al, n).p)[0], want);
 
+// Map (map.js): every area you can walk to has a place on the map, one area per cell per layer
+{
+  const m = { D: CST, $: () => null, state: {} };
+  vm.runInNewContext(`${readFileSync(new URL("../map.js", import.meta.url), "utf8")}; this.L = MAP_LAYOUT; this.mapPos = mapPos;`, m);
+  for (const [id, a] of Object.entries(CST.areas)) {
+    const needs = !a.inst || id === "Env_Raft" || id === "Env_Atoll"; // shelters you build open from where they stand
+    if (needs && !m.mapPos(id)) { fails++; console.log(`FAIL map: ${id} has no place on the map`); }
+  }
+  for (const [layer, pos] of Object.entries(m.L)) {
+    const cells = new Map();
+    for (const [id, p] of Object.entries(pos)) {
+      if (!CST.areas[id]) { fails++; console.log(`FAIL map: ${layer} places unknown area ${id}`); }
+      const k = p.join(",");
+      if (cells.has(k)) { fails++; console.log(`FAIL map: ${layer} cell ${k} holds ${cells.get(k)} and ${id}`); }
+      cells.set(k, id);
+    }
+  }
+  console.log("map: every reachable area placed");
+}
+
 console.log(fails ? `DAT-2: ${fails} failed` : "DAT-2: all worked examples match");
 process.exit(fails ? 1 : 0);

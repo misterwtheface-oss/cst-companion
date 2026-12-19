@@ -225,16 +225,40 @@ def ranked(pool):
 by_name = defaultdict(list)
 for k, ar in areas_x.items():
     by_name[ar['name']].append(k)
+# SPEC § 6.2: an area sharing its name is labelled by the card that leads into it ("High Chamber · Crystal Chamber"),
+# when that card names something other than the area itself or a generic way in (Exit, Shaft, "... Path"); most
+# common such card wins
+GENERIC_WAY_IN = {'Exit', 'Shaft'}
+entry_names = defaultdict(lambda: defaultdict(int))
+for k, ar in areas_x.items():
+    for x in ar['connections']:
+        nm = (cards_x.get(x['via']) or {}).get('name', '')
+        if x['to'] in areas_x and nm and nm not in GENERIC_WAY_IN and not nm.endswith(' Path') and nm != areas_x[x['to']]['name']:
+            entry_names[x['to']][nm] += 1
+
+
+def fallback_n2(reach):
+    if reach.get('from') == 'built' and reach.get('hops') == 0:
+        return 'built'
+    return f'from {areas_x[reach["prev"]]["name"]}' if reach.get('prev') in areas_x else None
+
+
+n2_of = {}
+for name, ks in by_name.items():
+    if len(ks) < 2:
+        continue
+    for k in ks:
+        e = entry_names.get(k)
+        n2_of[k] = max(e, key=lambda nm: (e[nm], nm)) if e else None
+    bare = [k for k in ks if not n2_of[k]]
+    if len(bare) > 1:  # one area may keep the plain name; the rest fall back to where you reach them from
+        for k in bare:
+            n2_of[k] = fallback_n2(areas_x[k]['reach'] or {})
 areas = {}
 for k, ar in areas_x.items():
     what = f'area {k}'
     reach = ar['reach'] or {}
-    n2 = None
-    if len(by_name[ar['name']]) > 1:  # SPEC § 6.2
-        n2 = 'built' if reach.get('from') == 'built' and reach.get('hops') == 0 else \
-            f'from {areas_x[reach["prev"]]["name"]}' if reach.get('prev') in areas_x else None
-        if not n2:
-            errors.append(f'{what}: repeated name {ar["name"]} with no disambiguator')
+    n2 = n2_of.get(k)  # unique display names checked below
     rec = {'n': ar['name'], 'n2': n2, 'img': cards.get(k, {}).get('img'), 'ex': ar['explorable'], 'dark': ar['dark'] or None,
            'hot': ar['hot'] or None, 'inst': ar['instanced'] or None,
            'cards': [{'c': card_ref(x['card'], what), 'how': sorted({origin(h, what) for h in x['how']})}
