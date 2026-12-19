@@ -175,18 +175,51 @@ function home() {
     ${cards.length ? section("Cards", `<div class="grid">${cards.map((id) => tile(id)).join("")}</div>`) : ""}`;
 }
 
-function resourceList(pool) {
+// where a drop comes from: "pull" = a button on the area's own cards (explore, forage, dive: the deck draw),
+// "item" = dragging something onto a card (fishing rod, dynamite), "event" = a one-off (event pop-up, or a card
+// used up when opened). The headline chance is the best pull on a fresh deck; outcomes with `uses` drop out of the
+// deck once drawn that many times, so the live rate shifts as the area is worked ("runs out after n").
+const SOURCE_ORDER = ["pull", "item", "event"];
+function sourceKind(a) {
+  const c = card(a.c);
+  if (c.t === "Event" || (/^D/.test(a.chg || "") && c.t !== "Location" && c.t !== "Explorable")) return "event";
+  return a.k === "d" ? "item" : "pull";
+}
+const usedWith = (a) => [...(a.useTags || []).map((t) => D.tags[t]?.n || t), ...(a.use || []).map(cardName)][0];
+function runsOut(a, it) {
+  const outs = (a.out || []).filter((o) => (o.it || []).some((x) => x.c === it));
+  return outs.length && outs.every((o) => o.uses) ? outs.reduce((s, o) => s + o.uses[1], 0) : 0;
+}
+function sourceText(a, it, p) {
+  const k = sourceKind(a);
+  const name = k === "event" ? cardName(a.c) : `${cardName(a.c)} · ${a.n || "automatic"}`;
+  const w = k === "item" && usedWith(a) ? ` with ${usedWith(a)}` : "";
+  return { name: name + w, p };
+}
+
+// split = Found here (grouped by source kind); hazards keep one list by best chance
+function resourceList(pool, split = false) {
   const rows = Object.entries(pool || {}).map(([it, acts]) => {
-    const scored = acts.map((i) => ({ i, p: itemChance(D.actions[i], it) })).sort((x, y) => y.p - x.p);
-    return { it, best: scored[0]?.p || 0, i: scored[0]?.i };
-  }).sort((x, y) => y.best - x.best);
-  const max = Math.max(0, ...rows.map((r) => r.best));
-  return rows
-    .map((r) => {
-      const a = D.actions[r.i];
-      return `<a class="row" href="#/card/${r.it}"><span>${esc(cardName(r.it))}</span>${bar(r.best, max)}<b>${pct(r.best)}</b><small>${esc(`${cardName(a.c)} · ${a.n || "automatic"}`)}</small></a>`;
-    })
-    .join("");
+    const scored = acts.map((i) => ({ i, a: D.actions[i], p: itemChance(D.actions[i], it) })).sort((x, y) => y.p - x.p);
+    const kinds = SOURCE_ORDER.filter((k) => scored.some((x) => sourceKind(x.a) === k));
+    const kind = split ? kinds[0] : "pull";
+    const main = split ? scored.find((x) => sourceKind(x.a) === kind) : scored[0];
+    const also = split ? scored.filter((x) => x !== main && sourceKind(x.a) !== kind) : [];
+    return { it, kind, main, also, best: main?.p || 0 };
+  });
+  const list = (rs) => {
+    rs.sort((x, y) => y.best - x.best);
+    const max = Math.max(0, ...rs.map((r) => r.best));
+    return rs.map((r) => {
+      const n = runsOut(r.main.a, r.it);
+      const others = [...new Map(r.also.map((x) => { const t = sourceText(x.a, r.it, x.p); return [t.name, t]; })).values()]
+        .slice(0, 2).map((t) => `${t.name} ${pct(t.p)}`);
+      const bits = [sourceText(r.main.a, r.it).name, n ? `runs out after ${n}` : "", others.length ? `also ${others.join(", ")}` : ""];
+      return `<a class="row" href="#/card/${r.it}"><span>${esc(cardName(r.it))}</span>${bar(r.best, max)}<b>${pct(r.best)}</b><small>${esc(bits.filter(Boolean).join(" · "))}</small></a>`;
+    }).join("");
+  };
+  if (!split) return list(rows);
+  return Object.fromEntries(SOURCE_ORDER.map((k) => [k, list(rows.filter((r) => r.kind === k))]));
 }
 // chance of at least one of the item from one action = sum over its outcomes (outcomes are exclusive)
 const itemChance = (a, it) =>
@@ -203,7 +236,10 @@ function areaPage(id) {
       ${route && route.length > 1 ? `<p class="route">${routeLine(route)}</p>` : ""}
       ${onMap ? `<a class="btn" href="#/map/${id}">Show on the map</a>` : ""}</div></div>
     ${section("Paths", trips(id).map((t) => tripRow(t)).join(""))}
-    ${section("Found here", resourceList(a.res))}
+    ${(() => {
+      const r = resourceList(a.res, true);
+      return section("Found here", r.pull) + section("Found with an item", r.item) + section("From events", r.event);
+    })()}
     ${section("Things to do", thingsToDo(a))}
     ${FEATURES.exploration ? section("Exploring", exploring(a)) : ""}
     ${FEATURES.hazards ? section("Hazards", resourceList(a.haz)) : ""}

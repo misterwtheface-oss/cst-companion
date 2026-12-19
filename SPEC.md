@@ -134,8 +134,9 @@ display), CJK fonts.
 ### 6.1 Screens and routes (hash routes, NAV-4)
 | Route | Screen |
 |---|---|
-| `#/` | Home: search box + area list (art tile, name). Order: distance from the Beach start through the path graph, then name. |
-| `#/area/<id>` | Area page: header art + name; sections Found here (ARE-3), Things to do (ARE-4), Paths (ARE-5), Hazards (ARE-6), Exploration (ARE-7), Cards here (ARE-2). Sections collapse; open state remembered. |
+| `#/` | Home: search box + "Open the map" + area tiles grouped Island / Underground / Built (map layer decides). Order: distance from the Beach, then name. |
+| `#/area/<id>` | Area page: header art + name + `n2`, easiest route from the Beach, "Show on the map"; sections Paths (ARE-5), Found here (ARE-3: ranked by the best *pull* = a button on the area's own cards, i.e. the deck draw on a fresh deck; "runs out after n" when every outcome giving it has `uses`; other sources referenced as "also …"), Found with an item (drag actions only), From events (Event cards, cards used up when opened) (user 2026-12-19), Things to do (ARE-4, grouped by card, path actions left to Paths), Exploring (ARE-7), Hazards (ARE-6), Cards here (ARE-2, caption = origin, § 3.1). |
+| `#/map`, `#/map/<id>` | Island map (MAP-1, § 6.7). Tapping an area selects it (URL replaced, not pushed); the info sheet lists its trips. |
 | `#/card/<id>` | Resource / card page: art, name, description; Found in (RES-2), Made by (RES-3), Used in (RES-4); for Location / Explorable cards also its actions. |
 | `#/act/<id>` | Action overlay (on top of the current page): ACT-1..5. |
 | `#/bp/<id>` | Blueprint overlay: stages, ingredients, time, result, where it can be started. |
@@ -144,8 +145,24 @@ Overlays follow the house overlay model (`skill_vault/build-calc-planner/referen
 stack, Back pops one layer (phone gesture via `history`), scroll position kept per layer (A-no-scroll-reset).
 
 ### 6.2 Names
-Card names are the game's English `DefaultText`. Areas sharing a name get `n2`: the name of the area you reach it
-from on the shortest path from the Beach ("Cave — from Rocks"). Computed in `build_data.py`; checked unique.
+Card names are the game's English `DefaultText`. Areas sharing a name get `n2`, preferring the name of the card
+that leads in ("High Chamber · Crystal Chamber": the game names five chambers "High Chamber"), skipping generic
+ways in (Exit, Shaft, "… Path") and the area's own name; one area of a group may stay plain (Volcano, Jungle);
+the rest fall back to "from <area>" on the shortest path from the Beach / "built" ("Cave · from Rocks"). Computed
+in `build_data.py`; checked unique. Map labels use the entrance-card label alone when there is one.
+
+### 6.7 Paths and the map (2026-12-18)
+- **Trips** (`trips()` in `app.js`, shared by the area page and the map sheet): one per (destination, action).
+  Arrival = sum of the action's outcomes that drop the destination's `Env_` card (falls land you there with a wound);
+  fall = the arriving outcomes that also drop an `Event_` card; both follow the skills switch. Kind from the action
+  name: Climb… / Swim / else walk. Found = the path card's origin codes (explore % first). A link to its own area
+  (Jungle Highlands, an extract attribution quirk) is skipped.
+- **Route from the Beach**: cheapest by 1 per trip + 5 × fail chance + 2 × fall chance, so sure walks beat a 5 % climb.
+- **Map** (`map.js`): hand-placed grid, schematic not survey (south = Beach). Two layers: surface, and the cave system
+  stacked by depth; an area on the other layer shows faded with ↓/↑ and switches layer on tap. Edge style = hardest
+  trip kind of the pair (walk solid, climb dashed, swim dotted); arrow when only one direction exists; long swims
+  bend round the coast (`MAP_BEND`). Drag pans, pinch / wheel zooms, + / − / Show all buttons. `check_data.mjs`
+  fails if an area you can travel to has no place, or two areas share a cell.
 
 ### 6.3 Chances on screen
 Percent with no decimals, except below 1 % (one decimal) and above 0 but rounding to 0 ("<0.1%"). Resource lists

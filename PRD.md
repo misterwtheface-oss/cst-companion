@@ -79,6 +79,8 @@ IDs are referenced by SPEC and PLAN. **Must** = release 1; **Should** = release 
 - **ARE-7 (Should)** Exploration: the explore action, how much one use fills the bar, finds per use, and the
   milestones in order.
 - **ARE-8 (Later)** Improvements and damages the area can receive.
+- **MAP-1 (Must, user 2026-12-18)** A map of how the areas connect: every area you can travel to, its paths drawn
+  by kind (walk, climb, swim), tap an area for its paths and the easiest route from the Beach.
 
 ### ACT — Actions
 - **ACT-1 (Must)** An action card that opens on tap: name, time, what it needs (items, light, skills, cards on

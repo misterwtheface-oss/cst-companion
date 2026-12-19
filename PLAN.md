@@ -24,7 +24,7 @@ Chunks in order; each ends with something you can see and a check that proves it
 - **Check:** the live Pages URL loads on the phone and shows the area list; DAT-1 and DAT-2 pass; data.js within
   budget.
 
-## P2 — Areas (ARE-1..5, NAV-2..4)
+## P2 — Areas (ARE-1..5, NAV-2..4) + map (MAP-1) — DONE 2026-12-18
 Home list (search box, area tiles ordered by distance from the Beach), area page with Found here, Things to do,
 Paths, Cards here; links everywhere; Back keeps scroll.
 - **Check:** phone screenshots of Home, Beach, Rocks, a Cave (disambiguated name); Beach resources match
@@ -64,6 +64,7 @@ ARE-8 improvements and damages; perk / character browser; other languages.
 | ARE-1..5 | P2 |
 | ARE-6, ARE-7 | P5 |
 | ARE-8 | Later |
+| MAP-1 | P2 |
 | ACT-1..5, SKL-1 | P3 |
 | RES-1..4, NAV-1 | P4 |
 | NAV-2..4 | P2 |
