@@ -10,7 +10,8 @@
 - 2026-12-19 Found here = general pull rate (user: events referenced, never the headline; the deck draws against
   what is present, so rates shift): ranked by button actions on the area's cards, "runs out after n" for limited
   outcomes, item-only and event-only drops in their own sections.
-- Next: PLAN P3 (action overlay).
+- Next: PLAN P3 (action overlay) with its open items: odds as the deck empties; skills and tools that shift the
+  odds (PLAN § P3). Checks now: check_data.mjs + render_check.mjs.
 - Earlier next: PLAN P2 (areas). Noted for later: resource rows should name the action behind each chance ("Goatfish 100%"
   on the Beach is "Boom!"); card frame needs a pre-tinted copy (#a6a6a6) for P5 look; Lezerno is a demo font (PRD
   open question 3).

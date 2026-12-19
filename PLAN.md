@@ -33,6 +33,13 @@ Paths, Cards here; links everywhere; Back keeps scroll.
 ## P3 — Actions (ACT-1..5, SKL-1)
 Action overlay: time, requirement phrases, card change, outcome table with chances and item ranges, odds
 modifiers in words; drag "use with" list; automatic actions; skill switch in the header.
+- **Open items carried in (user 2026-12-19):**
+  1. Show how the odds move as the deck empties: outcomes with `uses` drop out once drawn that many times, and the
+     game never picks an empty collection, so the live rate of what is left rises. The overlay states the fresh-deck
+     rate and what changes after each limited outcome is used up (02_actions_drops.md § drop rule).
+  2. Show which skills and tools shift the odds (stat / card / durability modifiers, `CST.mods`), in words, with
+     the skills switch.
+  3. Found here keeps the general pull rate as headline (2026-12-19); the overlay is where the conditional detail lives.
 - **Check:** Tide Pool forage and Sea fishing overlays show exactly the DAT-2 numbers in both switch positions;
   every requirement / modifier type in the data produces a phrase (a build-time audit lists any that fall back to
   the generic text).
